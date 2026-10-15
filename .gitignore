@@ -1,0 +1,14 @@
+# Azure Functions Python
+.local.settings.py
+__pycache__/
+*.py[cod]
+*.class
+.funcignore
+/.venv/
+/.idea/
+.vscode/
+*.env
+terraform.tfstate
+terraform.tfstate.backup
+.terraform/
+
