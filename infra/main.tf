@@ -11,13 +11,13 @@ provider "azurerm" {
   features {}
 }
 
+resource "random_id" "suffix" {
+  byte_length = 4
+}
+
 resource "azurerm_resource_group" "rg" {
   name     = "rg-portafoglio-${random_id.suffix.hex}"
   location = "West Europe"
-}
-
-resource "random_id" "suffix" {
-  byte_length = 4
 }
 
 resource "azurerm_storage_account" "storage" {
@@ -32,32 +32,42 @@ resource "azurerm_storage_account" "storage" {
   }
 }
 
-resource "azurerm_function_app" "func" {
+resource "azurerm_service_plan" "funcplan" {
+  name                = "sp-${random_id.suffix.hex}"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+
+  kind = "FunctionApp"
+  sku {
+    tier = "Dynamic"
+    size = "Y1"
+  }
+}
+
+resource "azurerm_linux_function_app" "func" {
   name                       = "fa-${random_id.suffix.hex}"
   location                 = azurerm_resource_group.rg.location
   resource_group_name      = azurerm_resource_group.rg.name
-  storage_account_access_key = azurerm_storage_account.storage.primary_access_key
   storage_account_name       = azurerm_storage_account.storage.name
+  storage_account_access_key = azurerm_storage_account.storage.primary_access_key
   version                    = "~4"
-  os_type                    = "Linux"
-  worker_runtime             = "python"
 
   site_config {
-    application_stack {
-      python_version = "3.11"
-    }
+    linux_fx_version = "Python|3.11"
   }
+
+  app_service_plan_id = azurerm_service_plan.funcplan.id
 }
 
 resource "azurerm_cosmosdb_account" "cdb" {
   name                = "cdb-${random_id.suffix.hex}"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-  offer_type          = "Standard"
   kind                = "GlobalDocumentDB"
+  offer_type          = "Standard"
 
   consistency_policy {
-    consistency_level       = "Session"
+    consistency_level = "Session"
   }
 
   geo_location {
@@ -82,6 +92,5 @@ resource "azurerm_cosmosdb_sql_container" "container" {
   account_name        = azurerm_cosmosdb_account.cdb.name
   database_name       = azurerm_cosmosdb_sql_database.db.name
 
-  partition_key_path = "/userId"
-  partition_key_kind = "Hash"
+  partition_key_paths = ["/userId"]
 }
