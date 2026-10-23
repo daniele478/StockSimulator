@@ -17,7 +17,7 @@ resource "random_id" "suffix" {
 
 resource "azurerm_resource_group" "rg" {
   name     = "rg-portafoglio-${random_id.suffix.hex}"
-  location = "West Europe"
+  location = "eastus"
 }
 
 resource "azurerm_storage_account" "storage" {
@@ -36,12 +36,8 @@ resource "azurerm_service_plan" "funcplan" {
   name                = "sp-${random_id.suffix.hex}"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-
-  kind = "FunctionApp"
-  sku {
-    tier = "Dynamic"
-    size = "Y1"
-  }
+  sku_name            = "Y1"
+  os_type             = "Linux"
 }
 
 resource "azurerm_linux_function_app" "func" {
@@ -50,13 +46,16 @@ resource "azurerm_linux_function_app" "func" {
   resource_group_name      = azurerm_resource_group.rg.name
   storage_account_name       = azurerm_storage_account.storage.name
   storage_account_access_key = azurerm_storage_account.storage.primary_access_key
-  version                    = "~4"
 
   site_config {
-    linux_fx_version = "Python|3.11"
   }
 
-  app_service_plan_id = azurerm_service_plan.funcplan.id
+  app_settings = {
+    FUNCTIONS_WORKER_RUNTIME = "python"
+    FUNCTIONS_EXTENSION_VERSION = "~4"
+  }
+
+  service_plan_id = azurerm_service_plan.funcplan.id
 }
 
 resource "azurerm_cosmosdb_account" "cdb" {
