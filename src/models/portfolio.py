@@ -1,11 +1,14 @@
+"""
+Definisce la classe. 
+Rappresenta la fotografia del conto di un utente.
+"""
+
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 from src.models.holding import Holding
 
 class Portfolio:
-    """Rappresenta la fotografia del portafoglio di un utente"""
-
     def __init__(
             self,
             user_id: str,

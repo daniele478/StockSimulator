@@ -1,9 +1,13 @@
+"""
+Definisce la classe.
+Rappresenta la posizione corrente su un singolo titolo.
+"""
+
 from datetime import datetime, timezone
 from typing import Any, Dict
 import uuid
 
 class Holding:
-    """Rappresenta la posizione corrente dell'utente su un singolo titolo"""
     def __init__(
             self,
             user_id: str,

@@ -1,9 +1,13 @@
+"""
+Definisce la classe.
+Rappresenta un singolo movimento di acquisto o vendita.
+"""
+
 from datetime import datetime, timezone
 from typing import Any, Dict
 import uuid
 
 class Transaction:
-    """Rappresenta una singola operazione di acquisto o vendita (BUY/SELL)"""
     def __init__(
             self, 
             user_id: str,

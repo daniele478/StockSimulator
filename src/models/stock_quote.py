@@ -1,9 +1,12 @@
+"""
+Definisce la classe.
+Rappresenta la quotazione di un singolo titolo.
+"""
+
 from datetime import datetime, timezone
 from typing import Any, Dict
 
 class StockQuote:
-    """Rappresenta la quotazione di un titolo"""
-
     def __init__(
         self,
         ticker: str,
